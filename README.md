@@ -140,6 +140,12 @@ The browser and CLI counts group observed behavior. Only the 22 pytest cases are
 
 The assignment treats Docker and TLS as optional. Docker was used for validation. Local HTTP was used on loopback. Authentication rate limiting and shared file access remain optional enhancements. These results cover the local application and do not establish production readiness or time spent on the assignment.
 
+### Container review
+
+The [first hosted run](https://github.com/seshidhark/pyhto/actions/runs/50008189000) passed the Python 3.10, 3.11 and 3.12 tests, Bandit, pip-audit and the container smoke test. Trivy then flagged 11 high-severity OS package findings and two Python packaging findings. The Dockerfile now installs available distribution and packaging updates during the build. The [local rerun](evidence/container-retest.txt) passed all 22 tests in 4.82 seconds and Ruff passed. The live browser and CLI checks above preceded the image update.
+
+[Latest GitHub Actions results](https://github.com/seshidhark/pyhto/actions/workflows/ci.yml?query=branch%3Amain)
+
 ## Assumptions and future work
 
 This is a single-host exercise with trusted local storage and a trusted server. Flask may spool incoming multipart data to temporary storage. The service processes bounded files in memory. Back up ciphertext and keep passwords separately. Consider strict rate limits, malware scanning, scheduled ticket cleanup, atomic upload replacement and explicit sharing permissions before expanding deployment. Docker is optional.

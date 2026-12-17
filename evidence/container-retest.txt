@@ -1,0 +1,31 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /srv
+configfile: pyproject.toml
+collecting ... collected 22 items
+
+tests/test_app.py::test_health PASSED                                    [  4%]
+tests/test_app.py::test_anonymous_redirected PASSED                      [  9%]
+tests/test_app.py::test_security_headers PASSED                          [ 13%]
+tests/test_app.py::test_csrf_required_for_browser PASSED                 [ 18%]
+tests/test_app.py::test_upload_encrypts_and_sanitises_name PASSED        [ 22%]
+tests/test_app.py::test_disallowed_extension PASSED                      [ 27%]
+tests/test_app.py::test_short_password_rejected PASSED                   [ 31%]
+tests/test_app.py::test_full_browser_flow PASSED                         [ 36%]
+tests/test_app.py::test_users_are_isolated PASSED                        [ 40%]
+tests/test_app.py::test_cli_bearer_flow PASSED                           [ 45%]
+tests/test_app.py::test_logout_wipes_decrypted_copies PASSED             [ 50%]
+tests/test_encryption.py::test_roundtrip PASSED                          [ 54%]
+tests/test_encryption.py::test_wrong_password_rejected PASSED            [ 59%]
+tests/test_encryption.py::test_tampering_detected PASSED                 [ 63%]
+tests/test_encryption.py::test_same_input_gives_different_ciphertext PASSED [ 68%]
+tests/test_validation.py::test_one_time_download_and_logging PASSED      [ 72%]
+tests/test_validation.py::test_expired_download PASSED                   [ 77%]
+tests/test_validation.py::test_authenticated_session_isolation PASSED    [ 81%]
+tests/test_validation.py::test_oauth_callback PASSED                     [ 86%]
+tests/test_validation.py::test_cli_over_http PASSED                      [ 90%]
+tests/test_validation.py::test_oauth_redirect PASSED                     [ 95%]
+tests/test_validation.py::test_new_upload_invalidates_download PASSED    [100%]
+
+============================== 22 passed in 4.82s ==============================
+All checks passed!
