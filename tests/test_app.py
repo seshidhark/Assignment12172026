@@ -73,5 +73,7 @@ def test_cli_bearer_flow(cli):
 def test_logout_wipes_decrypted_copies(app, browser):
     upload(browser, csrf_token=browser.csrf)
     browser.post("/file_retrieve", data={"csrf_token": browser.csrf, "filename": "a.txt", "password": "password123"})
+    folder = os.path.join(app.config["DECRYPTED_FOLDER"], "42")
+    assert any(files for _, _, files in os.walk(folder))
     browser.post("/logout", data={"csrf_token": browser.csrf})
-    assert not os.path.exists(os.path.join(app.config["DECRYPTED_FOLDER"], "42", "a.txt"))
+    assert not os.path.exists(folder)

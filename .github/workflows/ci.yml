@@ -30,7 +30,7 @@ jobs:
       - name: Lint
         run: ruff check .
       - name: Unit and integration tests
-        run: pytest -q
+        run: python -m pytest -q
 
   security:
     name: Security scans
