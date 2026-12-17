@@ -113,6 +113,26 @@ python -m ruff check app misc tests run.py
 
 The suite checks the Python CLI against a loopback server, browser operations, byte equality, tamper detection, password rejection, session isolation, CSRF, audit logging and download expiry. GitHub responses are simulated. To repeat the live checks, check browser sign-in and logout, run the CLI walkthrough, verify matching hashes and confirm the deleted file disappears. A passing test suite alone does not verify GitHub registration.
 
+## Screenshots
+
+### Browser after GitHub sign-in
+
+The dashboard offers all five file operations. The account header is outside the capture. The [browser report](evidence/live-validation.txt) records the password check, download comparison and logout.
+
+![Authenticated file dashboard with upload, retrieval, download, listing and deletion](evidence/browser.jpg)
+
+### CLI round trip
+
+This excerpt from the [recorded live CLI output](evidence/live-cli-validation.txt) shows the expected rejection of a wrong password, a successful download and two identical SHA-256 hashes. The second download returned 404 because the first download consumed the authorization. After deletion, the file list matched its starting state.
+
+![CLI validation transcript with matching hashes and confirmation of cleanup](evidence/cli.jpg)
+
+### GitHub Actions
+
+[Run 15 on commit 25aef1c](https://github.com/seshidhark/pyhto/actions/runs/50011092557) passed all seven jobs. The workflow published the image to GHCR and verified that the commit tag and `latest` resolved to the same digest. The Deploy job is a placeholder. It does not release the application to a production server.
+
+![Successful GitHub Actions run showing the Python matrix, scans and publication](evidence/actions.jpg)
+
 ## Assignment review and results
 
 On 17 December 2026, the browser and CLI both completed the same round trip against the local Docker service. Each run started with a new file, checked that it appeared in the list, retrieved it with the upload password, compared the download with the original, then deleted the test upload. The two runs used different files, so their hashes differ.
