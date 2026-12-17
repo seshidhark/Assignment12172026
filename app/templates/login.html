@@ -1,0 +1,8 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="panel">
+  <h1>Sign in to store your files</h1>
+  <p>Files are encrypted with your own password before they are saved. Sign in with GitHub to continue.</p>
+  <a class="btn" href="{{ url_for('main.login_github') }}">Sign in with GitHub</a>
+</div>
+{% endblock %}

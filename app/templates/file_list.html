@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="panel">
+  <h1>Stored files</h1>
+  {% if encrypted %}
+  <table>
+    <thead><tr><th>File</th><th>Decrypted copy</th><th></th></tr></thead>
+    <tbody>
+    {% for f in encrypted %}
+      <tr><td>{{ f }}</td><td>{{ 'Yes' if f in decrypted else 'No' }}</td>
+          <td><button class="danger" type="button" data-delete="{{ f }}">Delete</button></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No files yet. <a href="{{ url_for('main.file_upload') }}">Upload one</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/file_delete.js') }}"></script>{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="panel">
+  <h1>Your files</h1>
+  <ul class="menu">
+    <li><a href="{{ url_for('main.file_upload') }}">Upload</a><span>Encrypt a file and store it.</span></li>
+    <li><a href="{{ url_for('main.file_retrieve') }}">Retrieve</a><span>Decrypt a stored file with its password.</span></li>
+    <li><a href="{{ url_for('main.file_download') }}">Download</a><span>Save a decrypted file to your computer.</span></li>
+    <li><a href="{{ url_for('main.file_list') }}">List and delete</a><span>See everything stored and remove files.</span></li>
+  </ul>
+</div>
+{% endblock %}

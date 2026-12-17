@@ -1,0 +1,8 @@
+.env
+logs/*
+app/upload_files/*
+app/decrypted_files/*
+__pycache__/
+*.pyc
+venv/
+deploy/certs/*.pem

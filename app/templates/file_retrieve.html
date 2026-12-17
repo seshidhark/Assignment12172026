@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="panel">
+  <h1>Retrieve a file</h1>
+  <form method="post" action="{{ url_for('main.file_retrieve') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="filename">File name</label>
+    <input id="filename" type="text" name="filename" placeholder="test.txt" value="{{ filename or '' }}" required>
+    <label for="password">Password used at upload</label>
+    <input id="password" type="password" name="password" required autocomplete="current-password">
+    <button type="submit">Decrypt</button>
+  </form>
+  {% if download_url %}
+  <p>{{ filename }} &ndash; {{ size }} bytes. <a href="{{ download_url }}">Download {{ filename }}</a></p>
+  {% endif %}
+</div>
+{% endblock %}

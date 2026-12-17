@@ -1,0 +1,8 @@
+services:
+  ssfs:
+    build: .
+    ports: ["5000:5000"]
+    env_file: .env
+    volumes:
+      - ./app/upload_files:/srv/app/upload_files
+      - ./logs:/srv/logs

@@ -1,0 +1,23 @@
+# Usage: put fullchain.pem + privkey.pem in ./deploy/certs, set FLASK_APP_URL=https://your.domain in .env
+#        docker compose -f docker-compose.prod.yaml up -d --build
+services:
+  ssfs:
+    build: .
+    env_file: .env
+    environment:
+      TRUST_PROXY: "1"
+    expose: ["5000"]                 # only reachable through nginx
+    volumes:
+      - uploads:/srv/app/upload_files
+      - ./logs:/srv/logs
+    restart: unless-stopped
+  nginx:
+    image: nginx:stable-alpine
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/certs:/etc/nginx/certs:ro
+    depends_on: [ssfs]
+    restart: unless-stopped
+volumes:
+  uploads:

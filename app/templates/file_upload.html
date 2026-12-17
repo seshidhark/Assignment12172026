@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="panel">
+  <h1>Upload a file</h1>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="file">File</label>
+    <input id="file" type="file" name="file" required>
+    <label for="password">Encryption password</label>
+    <input id="password" type="password" name="password" minlength="8" required autocomplete="new-password">
+    <p class="hint">You need this password to read the file later. It cannot be recovered.</p>
+    <button type="submit">Encrypt and upload</button>
+  </form>
+</div>
+{% endblock %}
