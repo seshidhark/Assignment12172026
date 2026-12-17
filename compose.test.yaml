@@ -1,6 +1,8 @@
 services:
   tests:
-    build: .
+    build:
+      context: .
+      target: testbase
     volumes:
       - ./tests:/srv/tests:ro
     command: ["sh", "-ec", "python -m pip install -q pytest ruff && python -m pytest -v -p no:cacheprovider tests && python -m ruff check --no-cache app misc tests run.py"]

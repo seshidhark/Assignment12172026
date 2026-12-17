@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.11-slim AS testbase
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 # Install available distribution fixes before adding application dependencies.
 RUN apt-get update && apt-get -y upgrade && rm -rf /var/lib/apt/lists/*
@@ -14,3 +14,9 @@ EXPOSE 5000
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
   CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=2).status == 200 else 1)"
 CMD ["gunicorn", "-b", "0.0.0.0:5000", "-w", "2", "run:app"]
+
+# Only the test target installs extra packages at run time.
+FROM testbase AS runtime
+USER root
+RUN python -m pip uninstall -y pip
+USER appuser
