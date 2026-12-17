@@ -1,0 +1,19 @@
+Live browser validation 2026-12-17T16:05:32.8150605+08:00
+File ssfs_ca597895ca9149459b10600489097dbd.txt
+Original SHA256 44F4870943E9482EDA2FB3167B04B73CF231407EF076485B739E835CCFB62E16
+Download SHA256 44F4870943E9482EDA2FB3167B04B73CF231407EF076485B739E835CCFB62E16
+Equal: True
+Stored bytes: 111, header: SFSD1
+Stored SHA256 76F3AAAFE5EDE3A1EE9EB714F7C59F8492228A71CC8B8768E9F5F95A80C225DD
+2026-12-17 08:03:46,222 INFO app: login user_id=[redacted]
+2026-12-17 08:04:39,355 INFO app: upload user_id=[redacted] file=ssfs_ca597895ca9149459b10600489097dbd.txt
+2026-12-17 08:04:53,039 WARNING app: decrypt failed user_id=[redacted] file=ssfs_ca597895ca9149459b10600489097dbd.txt
+2026-12-17 08:05:21,052 INFO app: download user_id=[redacted] file=ssfs_ca597895ca9149459b10600489097dbd.txt
+2026-12-17 08:05:48,883 INFO app: delete user_id=[redacted] file=ssfs_ca597895ca9149459b10600489097dbd.txt
+2026-12-17 08:06:05,002 INFO app: logout user_id=[redacted]
+Browser observations (live GitHub OAuth, local Docker app)
+Authenticated dashboard and list displayed. Unique test file appeared after upload.
+Wrong password rejected. Correct password prepared 62 bytes. Download replay rejected.
+After deletion, refreshed list matched initial list. Stored ciphertext absent. Retrieval reported no file.
+Logout redirected to login. Protected list redirected to login after logout.
+Live browser flow only. CLI bearer authentication was not exercised.

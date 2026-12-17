@@ -1,0 +1,91 @@
+time="2026-12-17T16:00:39+08:00" level=warning msg="Found orphan containers (pyhto-ssfs-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Image pyhto-tests Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 533B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 642B 0.0s done
+#2 DONE 9.7s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 1.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 222B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 10.03kB done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /srv
+#7 CACHED
+
+#8 [3/6] COPY requirements.txt .
+#8 CACHED
+
+#9 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [5/6] COPY . .
+#10 DONE 0.0s
+
+#11 [6/6] RUN useradd -m appuser && mkdir -p logs app/upload_files app/download_tickets && chown -R appuser /srv
+#11 DONE 0.2s
+
+#12 exporting to image
+#12 exporting layers 0.1s done
+#12 exporting manifest sha256:da5efcfdfa7ed4d3224794ff48205c5cd0171752dea092238cac1f9f89091194 0.0s done
+#12 exporting config sha256:75c5bebbf943c8a95b00cff98d73da58359ac4cf12e0be8d1c3af1013a685c45
+#12 exporting config sha256:75c5bebbf943c8a95b00cff98d73da58359ac4cf12e0be8d1c3af1013a685c45 0.0s done
+#12 exporting attestation manifest sha256:19b5fff14c88e3043477aadf1bcad2788a756e572fb8407ae77aa3be40f06fed 0.0s done
+#12 exporting manifest list sha256:3afc61b39eb720604e8621d1e4ea432cdbe500e0e7175a6f07fc8a273a571e3e 0.0s done
+#12 naming to docker.io/library/pyhto-tests:latest done
+#12 unpacking to docker.io/library/pyhto-tests:latest 0.0s done
+#12 DONE 0.2s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image pyhto-tests Built
+ Container pyhto-tests-run-62a7ba423810 Creating
+ Container pyhto-tests-run-62a7ba423810 Created
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /srv
+configfile: pyproject.toml
+collecting ... collected 22 items
+
+tests/test_app.py::test_health PASSED                                    [  4%]
+tests/test_app.py::test_anonymous_redirected PASSED                      [  9%]
+tests/test_app.py::test_security_headers PASSED                          [ 13%]
+tests/test_app.py::test_csrf_required_for_browser PASSED                 [ 18%]
+tests/test_app.py::test_upload_encrypts_and_sanitises_name PASSED        [ 22%]
+tests/test_app.py::test_disallowed_extension PASSED                      [ 27%]
+tests/test_app.py::test_short_password_rejected PASSED                   [ 31%]
+tests/test_app.py::test_full_browser_flow PASSED                         [ 36%]
+tests/test_app.py::test_users_are_isolated PASSED                        [ 40%]
+tests/test_app.py::test_cli_bearer_flow PASSED                           [ 45%]
+tests/test_app.py::test_logout_wipes_decrypted_copies PASSED             [ 50%]
+tests/test_encryption.py::test_roundtrip PASSED                          [ 54%]
+tests/test_encryption.py::test_wrong_password_rejected PASSED            [ 59%]
+tests/test_encryption.py::test_tampering_detected PASSED                 [ 63%]
+tests/test_encryption.py::test_same_input_gives_different_ciphertext PASSED [ 68%]
+tests/test_validation.py::test_one_time_download_and_logging PASSED      [ 72%]
+tests/test_validation.py::test_expired_download PASSED                   [ 77%]
+tests/test_validation.py::test_authenticated_session_isolation PASSED    [ 81%]
+tests/test_validation.py::test_oauth_callback PASSED                     [ 86%]
+tests/test_validation.py::test_cli_over_http PASSED                      [ 90%]
+tests/test_validation.py::test_oauth_redirect PASSED                     [ 95%]
+tests/test_validation.py::test_new_upload_invalidates_download PASSED    [100%]
+
+============================== 22 passed in 5.00s ==============================
+All checks passed!
