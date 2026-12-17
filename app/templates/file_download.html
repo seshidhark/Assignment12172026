@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 {% block content %}
 <div class="panel">
-  <h1>Decrypted files</h1>
+  <h1>Ready for one download within five minutes</h1>
   {% if files %}
   <ul class="menu">{% for f in files %}<li><a href="{{ url_for('main.file_download', filename=f) }}">{{ f }}</a></li>{% endfor %}</ul>
   {% else %}

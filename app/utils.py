@@ -11,9 +11,8 @@ def allowed_file(filename: str) -> bool:
 
 
 def clean_name(raw: str) -> str:
-    """secure_filename + drop the 'encrypted_' prefix so users can use either name."""
-    name = secure_filename(raw or "")
-    return name[len(ENC_PREFIX):] if name.startswith(ENC_PREFIX) else name
+    """The storage prefix is internal. Keep user filenames reversible."""
+    return secure_filename(raw or "")
 
 
 def user_dir(config_key: str, user_id) -> str:

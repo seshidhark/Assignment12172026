@@ -4,8 +4,9 @@ WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-RUN useradd -m appuser && mkdir -p logs app/upload_files app/decrypted_files && chown -R appuser /srv
+RUN useradd -m appuser && mkdir -p logs app/upload_files app/download_tickets && chown -R appuser /srv
 USER appuser
+ENV PATH="/home/appuser/.local/bin:${PATH}"
 EXPOSE 5000
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
   CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=2).status == 200 else 1)"

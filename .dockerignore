@@ -8,3 +8,10 @@ logs/*
 app/upload_files/*
 app/decrypted_files/*
 *.zip
+
+app/download_tickets/
+evidence/
+pyhto/
+.venv/
+deploy/certs/
+.env.*

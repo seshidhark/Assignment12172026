@@ -30,7 +30,7 @@ def create_app():
         SECRET_KEY=secret,
         MAX_CONTENT_LENGTH=16 * 1024 * 1024,  # 16 MB per request
         UPLOAD_FOLDER=os.path.join(BASE_DIR, "upload_files"),
-        DECRYPTED_FOLDER=os.path.join(BASE_DIR, "decrypted_files"),
+        DECRYPTED_FOLDER=os.path.join(BASE_DIR, "download_tickets"),
         ALLOWED_EXTENSIONS={"txt", "md", "csv", "json", "pdf", "png", "jpg", "jpeg", "gif", "docx", "xlsx"},
         MIN_PASSWORD_LENGTH=8,
         # session hardening
@@ -85,6 +85,8 @@ def create_app():
 def _setup_logging(app):
     log_dir = os.path.join(os.path.dirname(BASE_DIR), "logs")
     os.makedirs(log_dir, exist_ok=True)
+    if any(isinstance(h, RotatingFileHandler) for h in app.logger.handlers):
+        return
     handler = RotatingFileHandler(os.path.join(log_dir, "ssfs.log"), maxBytes=1_000_000, backupCount=5)
     handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
     handler.addFilter(RedactFilter())

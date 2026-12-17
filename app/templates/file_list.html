@@ -4,7 +4,7 @@
   <h1>Stored files</h1>
   {% if encrypted %}
   <table>
-    <thead><tr><th>File</th><th>Decrypted copy</th><th></th></tr></thead>
+    <thead><tr><th>File</th><th>Download prepared</th><th></th></tr></thead>
     <tbody>
     {% for f in encrypted %}
       <tr><td>{{ f }}</td><td>{{ 'Yes' if f in decrypted else 'No' }}</td>

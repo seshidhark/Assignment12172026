@@ -25,13 +25,21 @@ def encrypt_bytes(data: bytes, password: str) -> bytes:
     return MAGIC + salt + nonce + ciphertext
 
 
+def unlock(blob: bytes, password: str):
+    key = _derive_key(password, blob[len(MAGIC):len(MAGIC) + SALT_LEN])
+    return decrypt_with_key(blob, key), key
+
+
 def decrypt_bytes(blob: bytes, password: str) -> bytes:
+    return unlock(blob, password)[0]
+
+
+def decrypt_with_key(blob: bytes, key: bytes) -> bytes:
     header = len(MAGIC) + SALT_LEN + NONCE_LEN
     if not blob.startswith(MAGIC) or len(blob) < header + TAG_LEN:
         raise DecryptionError("Not a valid encrypted file")
-    salt = blob[len(MAGIC):len(MAGIC) + SALT_LEN]
     nonce = blob[len(MAGIC) + SALT_LEN:header]
     try:
-        return AESGCM(_derive_key(password, salt)).decrypt(nonce, blob[header:], MAGIC)
+        return AESGCM(key).decrypt(nonce, blob[header:], MAGIC)
     except InvalidTag as exc:
         raise DecryptionError("Wrong password or the file was modified") from exc

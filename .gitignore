@@ -6,3 +6,5 @@ __pycache__/
 *.pyc
 venv/
 deploy/certs/*.pem
+
+app/download_tickets/

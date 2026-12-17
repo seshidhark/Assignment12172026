@@ -1,6 +1,13 @@
+import base64
+import hmac
 import os
+import secrets
 import shutil
+import time
+from io import BytesIO
+from pathlib import Path
 
+from cryptography.fernet import Fernet, InvalidToken
 from flask import (
     Blueprint,
     current_app,
@@ -10,15 +17,14 @@ from flask import (
     redirect,
     render_template,
     request,
-    send_from_directory,
+    send_file,
     session,
     url_for,
 )
 from flask_wtf.csrf import CSRFError
-from werkzeug.utils import secure_filename
 
 from . import oauth_client
-from .encryption import DecryptionError, decrypt_bytes, encrypt_bytes
+from .encryption import DecryptionError, decrypt_with_key, encrypt_bytes, unlock
 from .oauth import login_required
 from .utils import ENC_PREFIX, allowed_file, clean_name, list_names, user_dir
 
@@ -78,6 +84,34 @@ def logout():
     return redirect(url_for("main.login"))
 
 
+DOWNLOAD_TTL = 300
+
+
+def scope_key(name):
+    # Separate keys by owner, file and browser session or bearer credential.
+    identity = request.headers["Authorization"] if g.api else session.setdefault("download_id", secrets.token_hex(32))
+    context = f"download-v1:{g.user['id']}:{name}:{identity}".encode()
+    key = hmac.digest(current_app.secret_key.encode(), context, "sha256")
+    return key
+
+
+def wrapper(name):
+    return Fernet(base64.urlsafe_b64encode(scope_key(name)))
+
+
+def ticket_dir():
+    root = Path(user_dir("DECRYPTED_FOLDER", g.user["id"]))
+    folder = root / scope_key("").hex()
+    folder.mkdir(exist_ok=True)
+    for path in root.glob("*/*"):
+        try:
+            if path.is_file() and path.stat().st_mtime < time.time() - DOWNLOAD_TTL:
+                path.unlink(missing_ok=True)
+        except FileNotFoundError:
+            continue
+    return folder
+
+
 # ---------- file operations ----------
 @bp.route("/file_upload", methods=["GET", "POST"])
 @login_required
@@ -88,14 +122,16 @@ def file_upload():
     password = request.form.get("password", "")
     if not f or not f.filename:
         return respond(400, "Choose a file to upload.", "file_upload.html")
-    name = secure_filename(f.filename)
-    if not name or not allowed_file(name):
+    name = clean_name(f.filename)
+    if not name or len(name) > 245 or not allowed_file(name):
         allowed = ", ".join(sorted(current_app.config["ALLOWED_EXTENSIONS"]))
         return respond(400, f"This file type is not allowed. Allowed types: {allowed}.", "file_upload.html")
     if len(password) < current_app.config["MIN_PASSWORD_LENGTH"]:
         return respond(400, "Use a password of at least 8 characters.", "file_upload.html")
 
     blob = encrypt_bytes(f.read(), password)
+    for old in Path(user_dir("DECRYPTED_FOLDER", g.user["id"])).glob("*/" + name):
+        old.unlink(missing_ok=True)
     with open(os.path.join(user_dir("UPLOAD_FOLDER", g.user["id"]), ENC_PREFIX + name), "wb") as out:
         out.write(blob)
     current_app.logger.info("upload user_id=%s file=%s", g.user["id"], name)
@@ -115,12 +151,13 @@ def file_retrieve(filename=None):
         return respond(404, "No stored file with that name.", "file_retrieve.html")
     try:
         with open(src, "rb") as fh:
-            plain = decrypt_bytes(fh.read(), password)
+            plain, key = unlock(fh.read(), password)
     except DecryptionError as exc:
         current_app.logger.warning("decrypt failed user_id=%s file=%s", g.user["id"], name)
         return respond(403, str(exc) + ".", "file_retrieve.html")
-    with open(os.path.join(user_dir("DECRYPTED_FOLDER", g.user["id"]), name), "wb") as out:
-        out.write(plain)
+    # Only a wrapped key is staged. The file stays encrypted until download.
+    ticket = ticket_dir() / name
+    ticket.write_bytes(wrapper(name).encrypt(key))
     return respond(200, f"{name} was decrypted and is ready to download.", "file_retrieve.html",
                    filename=name, size=len(plain), download_url=url_for("main.file_download", filename=name))
 
@@ -129,20 +166,35 @@ def file_retrieve(filename=None):
 @bp.route("/file_download/<path:filename>")
 @login_required
 def file_download(filename):
-    folder = user_dir("DECRYPTED_FOLDER", g.user["id"])
+    folder = ticket_dir()
     if filename is None:
         return render_template("file_download.html", files=list_names(folder))
     name = clean_name(filename)
-    if not name or not os.path.isfile(os.path.join(folder, name)):
-        return respond(404, "File not decrypted yet. Retrieve it first.", "file_download.html", files=list_names(folder))
-    return send_from_directory(folder, name, as_attachment=True)
+    if not name or request.method == "HEAD":
+        return "", 404
+    ticket = folder / name
+    claimed = folder / (".claim-" + secrets.token_hex(16))
+    try:
+        ticket.rename(claimed)  # only one worker can consume this authorization
+        try:
+            key = wrapper(name).decrypt(claimed.read_bytes(), ttl=DOWNLOAD_TTL)
+        finally:
+            claimed.unlink(missing_ok=True)
+        src = Path(user_dir("UPLOAD_FOLDER", g.user["id"])) / (ENC_PREFIX + name)
+        plain = decrypt_with_key(src.read_bytes(), key)
+    except (FileNotFoundError, InvalidToken, DecryptionError):
+        return respond(404, "Retrieve the file again before downloading.", "file_download.html", files=list_names(folder))
+    response = send_file(BytesIO(plain), download_name=name, as_attachment=True, conditional=False)
+    response.headers["Cache-Control"] = "no-store"
+    current_app.logger.info("download user_id=%s file=%s", g.user["id"], name)
+    return response
 
 
 @bp.route("/file_list")
 @login_required
 def file_list():
     encrypted = list_names(user_dir("UPLOAD_FOLDER", g.user["id"]), strip_prefix=True)
-    decrypted = list_names(user_dir("DECRYPTED_FOLDER", g.user["id"]))
+    decrypted = list_names(ticket_dir())
     if g.api:
         return jsonify(encrypted=encrypted, decrypted=decrypted)
     return render_template("file_list.html", encrypted=encrypted, decrypted=decrypted)
@@ -153,8 +205,11 @@ def file_list():
 def file_delete(filename):
     name = clean_name(filename)
     removed = False
-    for folder, fname in (("UPLOAD_FOLDER", ENC_PREFIX + name), ("DECRYPTED_FOLDER", name)):
-        path = os.path.join(user_dir(folder, g.user["id"]), fname)
+    if not name:
+        return jsonify(error="Missing filename"), 400
+    root = Path(user_dir("DECRYPTED_FOLDER", g.user["id"]))
+    src = Path(user_dir("UPLOAD_FOLDER", g.user["id"])) / (ENC_PREFIX + name)
+    for path in [src, *root.glob("*/" + name)]:
         if name and os.path.isfile(path):
             os.remove(path)
             removed = True

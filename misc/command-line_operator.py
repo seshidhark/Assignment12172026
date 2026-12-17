@@ -20,6 +20,10 @@ def main():
     for c in ("upload", "retrieve", "download", "delete"):
         sub.add_parser(c).add_argument("target")
     a = p.parse_args()
+    if not os.environ.get("GITHUB_TOKEN"):
+        p.error("Set GITHUB_TOKEN before using the CLI.")
+    if a.cmd == "download" and os.path.exists(a.target):
+        p.error("Destination already exists. Download from an empty directory.")
 
     if a.cmd == "list":
         r = requests.get(f"{BASE}/file_list", headers=HEAD, timeout=30)
@@ -33,7 +37,10 @@ def main():
     elif a.cmd == "download":
         r = requests.get(f"{BASE}/file_download/{a.target}", headers=HEAD, timeout=60)
         if r.ok:
-            open(a.target, "wb").write(r.content); print("saved", a.target); return
+            with open(a.target, "xb") as output:
+                output.write(r.content)
+            print("saved", a.target)
+            return
     else:
         r = requests.delete(f"{BASE}/file_delete/{a.target}", headers=HEAD, timeout=30)
     print(r.status_code, r.text)

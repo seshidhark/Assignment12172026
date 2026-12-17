@@ -3,7 +3,7 @@ import time
 from functools import wraps
 
 import requests
-from flask import g, jsonify, redirect, request, session, url_for
+from flask import current_app, g, jsonify, redirect, request, session, url_for
 
 from . import csrf
 
@@ -43,7 +43,9 @@ def login_required(view):
         if header:                                   # CLI / curl: bearer token, no cookies involved
             user = _user_from_bearer(header)
             if not user:
+                current_app.logger.warning("bearer authentication failed")
                 return jsonify(error="Invalid or expired GitHub token"), 401
+            current_app.logger.info("bearer authenticated user_id=%s", user["id"])
             g.user, g.api = user, True
         elif "user" in session:                      # browser: cookie session
             g.user, g.api = session["user"], False
